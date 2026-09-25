@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:air_desk/components/upload_file.dart';
 import 'package:air_desk/constants.dart';
 import 'package:air_desk/pages/main_page/widgets/about.dart';
 import 'package:air_desk/pages/main_page/widgets/file_item.dart';
@@ -70,9 +69,7 @@ class _MainPageState extends ConsumerState<MainPage> {
             ),
             // Image.asset("assets/home-Illustration.png"),
             const ViewContainer(),
-            const SizedBox(height: 30),
-            UploadFile(pickFile: () async => ref.read(shareProvider.notifier).pickFiles()),
-            const SizedBox(height: 20),
+            const SizedBox(height: 40),
             if (shareState.files.isNotEmpty || editFiles.isNotEmpty || sharedFiles.isNotEmpty)
               Container(
                 padding: const EdgeInsets.all(15),

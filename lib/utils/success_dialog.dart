@@ -71,6 +71,7 @@ void showSuccessDialog(BuildContext context, {
                       ],
                     ),
                   ),
+                  if (content.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Container(
                     width: double.infinity,
@@ -86,6 +87,7 @@ void showSuccessDialog(BuildContext context, {
                       overflow: TextOverflow.ellipsis, 
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith()),
                   ),
+                  ],
                   const SizedBox(height: 10), 
                   Row(
                     children: [
@@ -97,22 +99,34 @@ void showSuccessDialog(BuildContext context, {
                 ],
               ),
             ),
-            // Buttons
+            // Buttons — Close ends desk mode; Send Another keeps it for a new message.
             Padding(
               padding: const EdgeInsets.all(10.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onPop,
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: Text("Close", style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  child: Text("Send Another", style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),),
-                
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryBlue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text("Send Another", style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

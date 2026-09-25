@@ -16,6 +16,13 @@ class _StatusSwitchState extends ConsumerState<StatusSwitch> {
 
   bool value = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // The switch is hidden while sending to a desk; restore the choice on return.
+    value = ref.read(shareProvider).isLive;
+  }
+
   // Toggle switch function to update value state
   void toggleSwitch() {
     setState(() {

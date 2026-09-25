@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:air_desk/utils/success_dialog.dart';
 import 'package:air_desk/api/api_config.dart';
 import 'package:air_desk/utils/desk_code.dart';
 import 'package:air_desk/pages/data_page/qr_data_page.dart';
@@ -8,7 +11,6 @@ import 'package:air_desk/providers/share_provider.dart';
 import 'package:air_desk/providers/view_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class SendButton extends ConsumerWidget {
@@ -24,10 +26,6 @@ class SendButton extends ConsumerWidget {
     final sendToDesk = ref.watch(viewProvider).changeControllerState;
 
 
-    const spinKit = SpinKitThreeBounce(
-      color: Colors.white,
-      size: 15,
-    );
 
     final deskExists = ref.watch(deskNotifierProvider).deskExists;
     final color = sendToDesk ? deskExists == true? primaryBlue : Colors.red : (share.isEdit ? const Color(0xff069383) : primaryBlue);
@@ -45,7 +43,11 @@ class SendButton extends ConsumerWidget {
           || share.editFiles.isNotEmpty
           || (shareController.text.isEmpty && DeskCode.isViewCode(viewText))
       ) {
+        // Captured before submitting, which clears the composer.
+        final sentContent = shareController.text;
+        final sentFileNames = share.files.map((f) => f.path.split(Platform.pathSeparator).last).toList();
         final result = await ref.read(shareProvider.notifier).submit();
+        if (!context.mounted) return;
         
         result.fold(
           (failure) {
@@ -75,8 +77,16 @@ class SendButton extends ConsumerWidget {
                 ),
               ));
             } else if (success is DeskSubmitSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Submitted to desk successfully!"), backgroundColor: Colors.green),
+              showSuccessDialog(
+                context,
+                deskName: viewText,
+                fileNames: sentFileNames,
+                content: sentContent,
+                onPop: () {
+                  Navigator.of(context).pop();
+                  ref.read(sendCodeControllerProvider).clear();
+                  ref.read(viewProvider.notifier).deskNameListener();
+                },
               );
             } else if (success is UpdateEditSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -87,26 +97,21 @@ class SendButton extends ConsumerWidget {
         );
       }
     },
-    child: share.isLoading
-      ? Container(
-          height: 35,
-          width: 60,
-          decoration: BoxDecoration(
-            color:  color,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: spinKit,
-        )
-      : Container(
-          padding: const EdgeInsets.all(13),
-          height: 60,
-          width: 60,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
-          ),
-          child: SvgPicture.asset("assets/svg/paper-plane.svg"),
-        ),
+    child: Container(
+      height: 60,
+      width: 60,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color,
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: share.isLoading
+          ? const CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white, backgroundColor: Colors.white30)
+          : SvgPicture.asset("assets/svg/paper-plane.svg"),
+    ),
       )
     );
   }
