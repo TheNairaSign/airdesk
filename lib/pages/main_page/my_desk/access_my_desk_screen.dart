@@ -3,8 +3,6 @@ import 'package:air_desk/utils/global_colours.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:provider/provider.dart';
-
 
 class AccessMyDeskScreen extends ConsumerWidget {
   const AccessMyDeskScreen({super.key, required this.accessController});

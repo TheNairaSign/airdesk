@@ -1,3 +1,4 @@
+import 'package:air_desk/api/api_config.dart';
 import 'package:air_desk/components/copy.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -141,7 +142,7 @@ class _QrCountdownContainerState extends State<QrCountdownContainer> {
                         ],
                       ),
                       child: QrImageView(
-                        data: 'http://www.airdesk.me/view/${widget.code}',
+                        data: ApiConfig.viewUrl(widget.code),
                         version: QrVersions.auto,
                         size: 90.0,
                         gapless: false,

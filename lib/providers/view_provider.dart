@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../model/desk_data.dart';
 import '../repositories/view_repository.dart';
+import '../utils/desk_code.dart';
 import 'my_desk_provider.dart';
 import 'receive_file_provider.dart';
 import 'share_provider.dart';
@@ -76,8 +77,8 @@ class ViewNotifier extends StateNotifier<ViewState> {
   Future<Either<Failure, ViewSubmitResult>> submitView() async {
     final sendText = ref.read(sendCodeControllerProvider).text;
     final isMyDeskCode = sendText.startsWith('@') && sendText.substring(1).length >= 6;
-    final isEdit = !sendText.contains('@') && sendText.length == 9;
-    final isRegular = !sendText.startsWith('@') && sendText.length == 6;
+    final isEdit = DeskCode.isEditCode(sendText);
+    final isRegular = DeskCode.isViewCode(sendText);
 
     if (isMyDeskCode) {
       debugPrint('Is my desk code: ${ref.read(sendCodeControllerProvider).text}');
@@ -87,7 +88,7 @@ class ViewNotifier extends StateNotifier<ViewState> {
       final result = await editDesk();
       return result.map((_) => EditFilesSuccess());
     } else if (isRegular) {
-      final result = await fetchData(sendText);
+      final result = await fetchData(sendText.trim().toUpperCase());
       return result.map((data) => FetchDeskSuccess(data));
     } else {
       return Left(Failure("Invalid code format"));
@@ -120,7 +121,7 @@ class ViewNotifier extends StateNotifier<ViewState> {
   Future<Either<Failure, Unit>> editDesk() async {
     state = state.copyWith(isLoading: true);
     try {
-      await ref.read(shareProvider.notifier).getEditFiles(ref.read(sendCodeControllerProvider).text);
+      await ref.read(shareProvider.notifier).getEditFiles(ref.read(sendCodeControllerProvider).text.trim().toUpperCase());
        return const Right(unit);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -146,7 +147,7 @@ class ViewNotifier extends StateNotifier<ViewState> {
 
   void deskNameListener() {
     final sendText = ref.read(sendCodeControllerProvider).text;
-    final isEdit = !sendText.contains('@') && sendText.length == 9;
+    final isEdit = DeskCode.isEditCode(sendText);
     final isMyDeskCode = sendText.startsWith('@') && sendText.substring(1).length == 8;
 
     if (isMyDeskCode) {
@@ -164,7 +165,7 @@ class ViewNotifier extends StateNotifier<ViewState> {
 
   bool get isEdit {
     final sendText = ref.read(sendCodeControllerProvider).text;
-    return !sendText.startsWith('@') && sendText.length == 9;
+    return DeskCode.isEditCode(sendText);
   }
 
   void resetStates() {

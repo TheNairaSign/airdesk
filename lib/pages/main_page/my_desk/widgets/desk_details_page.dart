@@ -57,7 +57,7 @@ class DeskDetailsPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.containerColor,
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+        // border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
       ),
       child: Column(
         children: [
@@ -143,7 +143,7 @@ class DeskDetailsPage extends StatelessWidget {
               )
             : null,
         borderRadius: BorderRadius.circular(24),
-        border: isPremium ? null : Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+        // border: isPremium ? null : Border.all(color: Colors.grey.withValues(alpha: 0.1)),
         boxShadow: isPremium
             ? [
                 BoxShadow(

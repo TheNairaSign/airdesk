@@ -1,4 +1,5 @@
-import 'package:air_desk/model/image_data.dart';
+import 'package:air_desk/api/api_config.dart';
+import 'package:air_desk/utils/desk_code.dart';
 import 'package:air_desk/pages/data_page/qr_data_page.dart';
 import 'package:air_desk/constants.dart';
 import 'package:air_desk/pages/qr_display_page.dart';
@@ -42,7 +43,7 @@ class SendButton extends ConsumerWidget {
       if(shareController.text.isNotEmpty
           || share.files.isNotEmpty
           || share.editFiles.isNotEmpty
-          || (shareController.text.isEmpty && viewText.isNotEmpty && viewText.length == 6)
+          || (shareController.text.isEmpty && DeskCode.isViewCode(viewText))
       ) {
         final result = await ref.read(shareProvider.notifier).submit();
         
@@ -65,7 +66,7 @@ class SendButton extends ConsumerWidget {
             } else if (success is PostDataSuccess) {
               final data = success.data['data'];
               final generatedCode = data['code'];
-              final qrData = "http://www.airdesk.me/view/$generatedCode";
+              final qrData = ApiConfig.viewUrl(generatedCode);
               Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => QRDisplayPage(
                   data: qrData,

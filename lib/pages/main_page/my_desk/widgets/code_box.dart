@@ -34,7 +34,7 @@ class _CodeBoxState extends State<_CodeBox> {
       decoration: BoxDecoration(
         color: colors.containerColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+        // border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

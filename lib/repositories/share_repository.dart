@@ -11,7 +11,7 @@ import 'package:http/http.dart' as http;
 class ShareRepository {
   Future<Map<String, dynamic>> getEditFiles(String editCode) async {
     const baseUrl = ApiConfig.baseUrl; 
-    final url = '$baseUrl/edit/$editCode';
+    final url = '$baseUrl/desk/edit/$editCode';
     final response = await http.get(Uri.parse(url));
     final responseBody = jsonDecode(response.body);
 
@@ -30,7 +30,7 @@ class ShareRepository {
   }) async {
 
     const baseUrl = ApiConfig.baseUrl; 
-    final uri = Uri.parse('$baseUrl/edit/$editAdminCode');
+    final uri = Uri.parse('$baseUrl/desk/edit/$editAdminCode');
     var request = http.MultipartRequest('PUT', uri);
     request.fields['content'] = content;
     request.fields['imagesToRemove'] = json.encode(imagesToRemove);
@@ -80,12 +80,14 @@ class ShareRepository {
   Future<List<File>> pickFiles() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
         allowMultiple: true,
-        type: FileType.custom,
-        allowedExtensions: ['jpg', 'pdf', 'jpeg', 'gif', 'png']
+        type: FileType.any,
       );
 
     if (result != null) {
-      return result.paths.map((path) => File(path!)).toList();
+      return result.files
+          .where((f) => f.path != null && f.size <= ApiConfig.maxFileSizeBytes)
+          .map((f) => File(f.path!))
+          .toList();
     }
     return [];
   }

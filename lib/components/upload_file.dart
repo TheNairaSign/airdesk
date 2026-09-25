@@ -1,5 +1,4 @@
 import 'package:air_desk/constants.dart';
-import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/material.dart';
 
 class UploadFile extends StatelessWidget {
@@ -23,7 +22,7 @@ class UploadFile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            const Icon(EvaIcons.attach2Outline, color: Colors.white, size: 20),
+            const Icon(Icons.attach_file, color: Colors.white, size: 20),
             const SizedBox(width: 5),
             Text("Upload Files", style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),),
           ],

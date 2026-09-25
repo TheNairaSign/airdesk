@@ -127,17 +127,15 @@ class SubmissionsTab extends StatelessWidget {
           colors: [
             Color(0xFFBF953F),
             Color(0xFFFCF6BA),
-            Color(0xFFB38728),
             Color(0xFFFBF5B7),
-            Color(0xFFAA771C),
           ],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFFB38728).withValues(alpha: 0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            blurRadius: 5,
+            offset: const Offset(0, 4),
           ),
         ],
       ),

@@ -15,7 +15,8 @@ class ImageData {
 
   factory ImageData.fromJson(Map<String, dynamic> json) {
     return ImageData(
-      publicId: json['public_id'],
+      // The server returns `publicId` (Cloudinary) or `public_id` (older records).
+      publicId: json['publicId'] ?? json['public_id'],
       url: json['url'],
       originalName: json['originalName'],
       fileType: json['fileType'],
@@ -25,6 +26,7 @@ class ImageData {
 
   Map<String, dynamic> toJson() {
     return {
+      'publicId': publicId,
       'public_id': publicId,
       'url': url,
       'originalName': originalName,

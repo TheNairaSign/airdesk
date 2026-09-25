@@ -5,12 +5,10 @@ import 'package:air_desk/pages/main_page/widgets/status_switch.dart';
 import 'package:air_desk/pages/main_page/widgets/view_field.dart';
 import 'package:air_desk/providers/receive_file_provider.dart';
 import 'package:air_desk/providers/share_provider.dart';
-import 'package:air_desk/repositories/receive_file_repository.dart';
 import 'package:air_desk/utils/global_colours.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
 
 import '../../../providers/view_provider.dart';
 
@@ -47,7 +45,6 @@ class _ViewContainerState extends ConsumerState<ViewContainer> {
 
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    final shareNotifier = ref.watch(shareProvider.notifier);
     final controller = ref.watch(shareControllerProvider);
     final changeControllerState = ref.watch(viewProvider).changeControllerState;
     final sendController = ref.watch(shareControllerProvider);

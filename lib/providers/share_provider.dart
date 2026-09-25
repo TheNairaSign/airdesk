@@ -11,6 +11,7 @@ import '../model/history_model.dart';
 import '../model/image_data.dart';
 import '../repositories/share_repository.dart';
 import '../services/desk_cache_service.dart';
+import '../utils/desk_code.dart';
 import 'history_provider.dart';
 import 'receive_file_provider.dart';
 import 'view_provider.dart';
@@ -43,7 +44,8 @@ final shareControllerProvider = Provider.autoDispose<TextEditingController>((ref
 class EditFile {
   final String url;
   final String originalName;
-  EditFile({required this.url, required this.originalName});
+  final String publicId;
+  EditFile({required this.url, required this.originalName, this.publicId = ''});
 
   @override
   bool operator ==(Object other) =>
@@ -126,13 +128,17 @@ class ShareNotifier extends StateNotifier<ShareState> {
     try {
       final editData = await _shareRepo.getEditFiles(editCode);
       
-      final initialEditFiles = (editData['images'] as List)
-          .map((img) =>
-              EditFile(url: img['url'], originalName: img['originalName']))
-          .toList();
-
       final newFiles = (editData['images'] as List)
           .map((img) => ImageData.fromJson(img))
+          .toList();
+
+      final initialEditFiles = newFiles
+          .where((img) => img.url != null)
+          .map((img) => EditFile(
+                url: img.url!,
+                originalName: img.originalName ?? '',
+                publicId: img.publicId ?? '',
+              ))
           .toList();
       
       final Set<String> seenNames = {};
@@ -143,7 +149,7 @@ class ShareNotifier extends StateNotifier<ShareState> {
         if (filePath != null && originalName != null) {
           if (!seenNames.contains(originalName)) {
             seenNames.add(originalName);
-            editFiles.add(EditFile(url: fileData.url!, originalName: originalName));
+            editFiles.add(EditFile(url: filePath, originalName: originalName, publicId: fileData.publicId ?? ''));
           }
         }
       }
@@ -186,7 +192,8 @@ class ShareNotifier extends StateNotifier<ShareState> {
 
   Future<Either<Failure, Unit>> updateEdit() async {
     state = state.copyWith(isLoading: true);
-    final removedFiles = getEditedFiles().map((e) => Uri.parse(e.url).pathSegments.last).toList();
+    // The server matches removals against each file's storage public ID.
+    final removedFiles = getEditedFiles().map((e) => e.publicId).where((id) => id.isNotEmpty).toList();
 
     try {
       final result = await _shareRepo.updateEdit(
@@ -229,7 +236,7 @@ class ShareNotifier extends StateNotifier<ShareState> {
     final sendToDesk = viewState.changeControllerState;
     final isEdit = viewNotifier.isEdit;
     final viewText = sendCodeController.text;
-    final isView = shareController.text.isEmpty && (viewText.isNotEmpty && !viewText.startsWith('@') && viewText.length == 6);
+    final isView = shareController.text.isEmpty && DeskCode.isViewCode(viewText);
 
     if (sendToDesk) {
       final result = await submitToDesk(deskName);
@@ -239,7 +246,7 @@ class ShareNotifier extends StateNotifier<ShareState> {
       return result.map((_) => UpdateEditSuccess());
     } else if (isView) {
       sendCodeController.clear();
-      final result = await viewNotifier.fetchData(viewText);
+      final result = await viewNotifier.fetchData(viewText.trim().toUpperCase());
       return result.map((data) => FetchDataSuccess(data));
     } else {
       final result = await postData(receiveFileNotifier.sharedFiles);

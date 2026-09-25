@@ -103,7 +103,7 @@ class _QrDataPageState extends ConsumerState<QrDataPage> {
                   FadeInUp(
                     duration: const Duration(milliseconds: 600),
                     delay: const Duration(milliseconds: 400),
-                    child: FileDisplayContainer(files: widget.files!),
+                    child: FileDisplayContainer(files: widget.files!, deskCode: widget.data == null ? null : receivedCode),
                   ),
                 ],
                 const SizedBox(height: 40),
